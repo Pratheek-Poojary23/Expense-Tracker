@@ -5,7 +5,10 @@ from config import Config
 
 db = SQLAlchemy()
 
-def create_app(test_config=None):
+#
+# 
+# 
+# def create_app(test_config=None):
     app = Flask(__name__)
 
     app.config.from_object(Config)
