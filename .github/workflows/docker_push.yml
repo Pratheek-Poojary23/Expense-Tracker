@@ -1,0 +1,31 @@
+name: Build and Push Docker Image
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: install podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+
+      - name: Log in to Docker Hub
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          echo $DOCKER_PASSWORD | podman login -u $DOCKER_USERNAME --password-stdin docker.io
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE_NAME=docker.io/${{ secrets.DOCKER_USERNAME }}/expense-tracker:latest
+          podman build -t $IMAGE_NAME .
+          podman push $IMAGE_NAME
